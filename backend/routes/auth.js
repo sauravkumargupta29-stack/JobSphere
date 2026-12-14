@@ -10,7 +10,8 @@ const safe = u => ({
   resumeUrl: u.resumeUrl, company: u.company, savedJobs: u.savedJobs
 });
 const tokenFor = user => jwt.sign({ id: user._id }, process.env.JWT_SECRET || "dev_secret_change_me", { expiresIn: "7d" });
-const cookieOptions = { httpOnly: true, sameSite: "lax", secure: process.env.NODE_ENV === "production", maxAge: 7 * 86400000 };
+const isProduction = process.env.NODE_ENV === "production";
+const cookieOptions = { httpOnly: true, sameSite: isProduction ? "none" : "lax", secure: isProduction, maxAge: 7 * 86400000 };
 router.post("/register", async (req, res) => {
   try {
     const { name, email, password, role = "student" } = req.body;
@@ -43,3 +44,4 @@ router.patch("/profile", protect, async (req, res) => {
 });
 router.post("/logout", (_, res) => res.clearCookie("token").json({ message: "Logged out" }));
 export default router;
+
